@@ -1,0 +1,46 @@
+---
+name: city-audio-guide
+description: Build a walking city tour as a phone page with Ukrainian audio guide tracks (short, detailed, first-person vlog), photos, Google Maps links and a pace control. Use when the user is going to a city (layover, day trip, "склади маршрут", "екскурсія", "аудіогід") and wants a route.
+---
+
+# City audio-guide (owner's format)
+
+The owner liked this format in Copenhagen (Dec 2026) and asked to reuse it for every city trip.
+
+## What the owner wants
+- Language: Ukrainian (the owner writes in Russian; answer in Ukrainian). Verified facts only; say when a time or price is unconfirmed.
+- Walking route with optional public transport. Lunch is often in an airport lounge: ask or check.
+- Every stop has three audio tracks:
+  - **short** (~30–40 s): what it is, one striking fact, where to go next;
+  - **long** (2–4 min): history, interesting details, practical tips, directions;
+  - **vlog**: in the first person, in the owner's manner. For example: "Друзі, привіт!", "Подивіться за мою спину…", "Зверніть увагу…". Lively, short sentences, room for pauses. It's for filming a video blog.
+- **Voice speed** buttons 1 / 1.25 / 1.35 / 1.5 / 2. The default is 1.25: the owner wants it faster.
+- **Pace control** for the timing:
+  - Швидко ×0.75 when walking alone, Звичайно ×1, Повільно ×1.25, З компанією ×1.5.
+  - "Я тут" re-anchors the plan at the current time.
+  - Hard limits (sunset, closing time) show "⚠ Не встигаєш / ✓ Запас".
+- A tap-to-zoom photo for each stop. Photos come from open sources (Wikimedia Commons), saved as artifact files; remote images are blocked by the page CSP. The guide is private, owner-only. If it's ever shared, drop non-free images.
+- Google Maps walking link for each stop. Check leg times with OSM routing (see below). Planned walking was ~25% short in Copenhagen.
+- Mention: sunrise and sunset, opening hours for the actual weekday, tickets (single vs day pass), luggage, return transfer time.
+
+## Pipeline
+1. **Research.**
+   - Hours for that date, sunset, transport and tickets. Use WebSearch and mark anything unconfirmed.
+   - Pick stops in daylight order: viewpoints before sunset, interiors and markets after.
+2. **Geocode and route.**
+   - Geocode with Nominatim (1 req/s).
+   - Get walking legs in ONE request with all waypoints: `https://routing.openstreetmap.de/routed-foot/route/v1/driving/{lon,lat;lon,lat;...}?overview=false`.
+3. **Write the config** (see `examples/*.json`).
+   - Keys: title, subtitle, facts, warn, full_audio, full_desc, route_desc, end_label, tips, stops[].
+   - Each stop: t, id, title, note, q, leg, limit, limit_note, img, img_credit, short, long, vlog.
+   - In TTS text, write numbers as words ("тисяча шістсот вісімдесят першому").
+4. **Photos.**
+   - Wikimedia APIs rate-limit (429). Use the REST `page/summary` with `curl -sL` or grep Commons category HTML for `File:` names.
+   - Thumbnail URL: `https://upload.wikimedia.org/wikipedia/commons/thumb/{md5[0]}/{md5[:2]}/{File_name}/960px-{File_name}`.
+   - Save to `out/img/{id}.jpg`.
+5. **Audio.** `python3 scripts/make_audio.py config.json out` (edge-tts, voice uk-UA-OstapNeural).
+6. **Page.**
+   - `python3 scripts/build_guide.py config.json out`.
+   - Check it at 390 px with Playwright: no page errors; pace and "Я тут" change the times.
+7. **Publish** as a new artifact with publish_files. Owner-only, icon "map", one artifact per city.
+8. **Reply** with the link, the schedule in a short table and the open uncertainties.
