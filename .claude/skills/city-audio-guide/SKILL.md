@@ -19,7 +19,7 @@ The owner liked this format in Copenhagen (Dec 2026) and asked to reuse it for e
   - Швидко ×0.75 when walking alone, Звичайно ×1, Повільно ×1.25, З компанією ×1.5.
   - "Я тут" re-anchors the plan at the current time.
   - Hard limits (sunset, closing time) show "⚠ Не встигаєш / ✓ Запас".
-- A **gallery** for each stop: the main photo plus 2–6 more, each with a Ukrainian caption. Tap opens a swipeable lightbox. Include what to look at (interior, details, view) and **what to eat there** (e.g. smørrebrød with herring, kanelbolle, local stew) so the owner knows what to order. Config: `gallery: [[src, caption, credit_url], ...]`. Photos Photos come from open sources (Wikimedia Commons), saved as artifact files; remote images are blocked by the page CSP. The guide is private, owner-only. If it's ever shared, drop non-free images.
+- A **gallery** for each stop: the main photo plus 2–6 more, each with a Ukrainian caption. Tap opens a swipeable lightbox. Include what to look at (interior, details, view) and **what to eat there** (e.g. smørrebrød with herring, kanelbolle, local stew) so the owner knows what to order. Config: `gallery: [[src, caption, credit_url], ...]`. Photos come from open sources (Wikimedia Commons), saved as artifact files; remote images are blocked by the page CSP. The guide is private, owner-only. If it's ever shared, drop non-free images.
 - Google Maps walking link for each stop. Check leg times with OSM routing (see below). Planned walking was ~25% short in Copenhagen.
 - Mention: sunrise and sunset, opening hours for the actual weekday, tickets (single vs day pass), luggage, return transfer time.
 
