@@ -27,6 +27,15 @@ The owner liked this format in Copenhagen (Dec 2026) and asked to reuse it for e
 - Mention: sunrise and sunset, opening hours for the actual weekday, tickets (single vs day pass), luggage, return transfer time.
 
 ## Pipeline
+0. **Check closures, renovation and scaffolding for EVERY stop, for the exact date. This is mandatory.**
+   - In Copenhagen on 5 Dec 2026 this was missed. Børsen was fenced off for reconstruction. Vor Frelsers Kirke was wrapped in construction netting and closed. The owner walked there for nothing.
+   - Search news in the local language (e.g. "restaurering", "stillads/stillas", "lukket/stengt", "renovering" + name + year) and the official site.
+   - Tell the owner to check Google Maps → Photos → newest, because scaffolding shows there at once.
+   - Put the result on the page:
+     - in the stop's `note` ("⚠ закрито / на ремонті …");
+     - in a first info tab "⚠ Закрито / на ремонті — що відомо" or "Що я перевірив і що не підтверджено".
+   - Never present a stop as visitable when it is unverified. Say "не підтверджено".
+   - If a highlight is closed, replace it or move the freed time to another stop.
 1. **Research.**
    - Hours for that date, sunset, transport and tickets. Use WebSearch and mark anything unconfirmed.
    - Pick stops in daylight order: viewpoints before sunset, interiors and markets after.
@@ -50,4 +59,8 @@ The owner liked this format in Copenhagen (Dec 2026) and asked to reuse it for e
 8. **Reply** with the link, the schedule in a short table and the open uncertainties.
 
 ## Lessons
+- **Photos must show the object itself, as the owner will see it.**
+  - No composites, unrelated scenes (Børsen's main photo was a split image with kayaks on top) or archival postcards as the main image. Archival pictures go into the gallery, captioned as archival.
+  - Check that every downloaded file is a real image (`file *.jpg`). One "jpg" was an HTML error page and showed as a broken image.
+  - Look at a contact sheet of all main photos before publishing.
 - Never leave old labels ("Варіант Б") in titles: the owner reads the list as one route, in order.
