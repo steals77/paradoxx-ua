@@ -20,9 +20,17 @@ def mins(t):
 def stop_html(i, s):
     fig = ""
     if s.get("img"):
-        fig = (f'<figure class="ph"><button class="zoom" data-src="{E(s["img"])}" aria-label="Розгорнути фото: {E(s["title"])}">'
-               f'<img src="{E(s["img"])}" alt="{E(s["title"])}" loading="lazy"></button>'
-               f'<figcaption>Натисни, щоб розгорнути · <a href="{E(s.get("img_credit",""))}">джерело фото</a></figcaption></figure>')
+        g = [[s["img"], s.get("img_cap", s["title"]), s.get("img_credit", "")]] + [list(x) for x in s.get("gallery", [])]
+        gj = E(json.dumps(g, ensure_ascii=False))
+        badge = f'<span class="cnt">1 / {len(g)} · гортай</span>' if len(g) > 1 else ""
+        thumbs = ""
+        if len(g) > 1:
+            thumbs = '<div class="th">' + "".join(
+                f'<button class="zoom" data-g="{gj}" data-k="{k}" aria-label="{E(x[1])}"><img src="{E(x[0])}" alt="" loading="lazy"></button>'
+                for k, x in enumerate(g) if k) + '</div>'
+        fig = (f'<figure class="ph"><button class="zoom main" data-g="{gj}" data-k="0" aria-label="Розгорнути фото: {E(s["title"])}">'
+               f'<img src="{E(s["img"])}" alt="{E(s["title"])}" loading="lazy">{badge}</button>{thumbs}'
+               f'<figcaption>Натисни на фото — відкриється галерея з підписами</figcaption></figure>')
     players = ""
     for kind, label, cls in (("short", "Коротко", ""), ("long", "Детально", ""), ("vlog", "Для влогу", " vl")):
         if s.get(kind):
@@ -89,9 +97,9 @@ audio{{width:100%;height:44px}}
 details{{margin-top:8px}}summary{{cursor:pointer;color:var(--teal);font-weight:600;min-height:32px}}details p{{margin:6px 0 0}}
 .links{{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px}}.links a{{color:var(--teal);font-weight:600}}.leg{{color:var(--mut)}}
 .ph{{margin:0 0 12px}}.zoom{{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:12px;overflow:hidden}}
-.ph img{{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}}.ph figcaption{{font-size:13px;color:var(--mut);margin-top:4px}}.ph figcaption a{{color:var(--mut)}}
-#lb{{position:fixed;inset:0;background:rgba(5,12,16,.94);display:flex;align-items:center;justify-content:center;z-index:9;padding:12px}}#lb img{{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}}
-#lb button{{position:absolute;top:10px;right:10px;width:48px;height:48px;border-radius:24px;border:0;background:#fff;color:#111;font:700 22px Inter,sans-serif;cursor:pointer}}
+.ph img{{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}}.zoom.main{{position:relative}}.cnt{{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:3px 8px;border-radius:10px}}.th{{display:flex;gap:6px;overflow-x:auto;margin-top:6px}}.th .zoom{{flex:0 0 auto;width:84px;border-radius:8px}}.th img{{width:84px;height:60px;object-fit:cover;display:block}}.ph figcaption{{font-size:13px;color:var(--mut);margin-top:4px}}.ph figcaption a{{color:var(--mut)}}
+#lb{{position:fixed;inset:0;background:rgba(5,12,16,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9;padding:56px 8px 8px}}#lb img{{max-width:100%;max-height:calc(100% - 90px);object-fit:contain;border-radius:6px}}#lb .cap{{color:#fff;font-size:15px;line-height:1.35;text-align:center;margin-top:10px;max-width:640px}}#lb .cap a{{color:#9cc;font-size:12px}}#lb .n{{position:absolute;top:22px;left:16px;color:#fff;font-size:14px}}
+#lb .pv,#lb .nx{{top:45%!important;background:rgba(255,255,255,.85)!important}}#lb .pv{{left:6px;right:auto!important}}#lb .nx{{right:6px}}#lb button{{position:absolute;top:10px;right:10px;width:48px;height:48px;border-radius:24px;border:0;background:#fff;color:#111;font:700 22px Inter,sans-serif;cursor:pointer}}
 h2.sec{{font:800 26px/1.1 Archivo,sans-serif;margin:32px 0 8px}}ul.tips li{{margin:4px 0}}
 button:focus-visible,a:focus-visible,summary:focus-visible{{outline:3px solid var(--red);outline-offset:2px}}
 [hidden]{{display:none!important}}
@@ -111,7 +119,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{{outline:3px solid va
 <ol id="list">{stops}</ol>
 <h2 class="sec">Що варто знати</h2><ul class="tips">{tips}</ul>
 </main>
-<div id="lb" hidden role="dialog" aria-label="Фото"><img alt=""><button aria-label="Закрити">×</button></div>
+<div id="lb" hidden role="dialog" aria-label="Фото"><span class="n"></span><img alt=""><p class="cap"></p><button class="x" aria-label="Закрити">×</button><button class="pv" aria-label="Попереднє">‹</button><button class="nx" aria-label="Наступне">›</button></div>
 <script>{{
 const KEY={json.dumps(key)}, END={json.dumps(cfg.get("end_label","фініш"))};
 const st=(()=>{{try{{return JSON.parse(localStorage.getItem(KEY))||{{}}}}catch(e){{return {{}}}}}})();
@@ -141,9 +149,16 @@ const setRate=r=>{{st.rate=r;save();for(const a of document.querySelectorAll("au
 for(const b of document.querySelectorAll("[data-r]"))b.addEventListener("click",()=>setRate(+b.dataset.r));
 document.addEventListener("play",e=>{{e.target.playbackRate=st.rate;for(const a of document.querySelectorAll("audio"))if(a!==e.target)a.pause()}},true);
 document.addEventListener("loadedmetadata",e=>{{if(e.target.tagName==="AUDIO")e.target.playbackRate=st.rate}},true);
-const lb=document.getElementById("lb"),lbi=lb.querySelector("img");
-for(const b of document.querySelectorAll(".zoom"))b.addEventListener("click",()=>{{lbi.src=b.dataset.src;lb.hidden=false;lb.querySelector("button").focus()}});
-lb.addEventListener("click",()=>{{lb.hidden=true}});document.addEventListener("keydown",e=>{{if(e.key==="Escape")lb.hidden=true}});
+const lb=document.getElementById("lb"),lbi=lb.querySelector("img"),cap=lb.querySelector(".cap"),cn=lb.querySelector(".n");let G=[],K=0;
+const show=()=>{{const x=G[K];lbi.src=x[0];cap.textContent=x[1]||"";if(x[2]){{const a=document.createElement("a");a.href=x[2];a.textContent=" · джерело";a.target="_blank";cap.append(a)}}cn.textContent=G.length>1?(K+1)+" / "+G.length:"";lb.querySelector(".pv").hidden=lb.querySelector(".nx").hidden=G.length<2}};
+const go=d=>{{K=(K+d+G.length)%G.length;show()}};
+for(const b of document.querySelectorAll(".zoom"))b.addEventListener("click",()=>{{G=JSON.parse(b.dataset.g);K=+b.dataset.k;show();lb.hidden=false;lb.querySelector(".x").focus()}});
+lb.querySelector(".x").addEventListener("click",()=>{{lb.hidden=true}});
+lb.querySelector(".pv").addEventListener("click",e=>{{e.stopPropagation();go(-1)}});lb.querySelector(".nx").addEventListener("click",e=>{{e.stopPropagation();go(1)}});
+lbi.addEventListener("click",e=>{{e.stopPropagation();go(1)}});cap.addEventListener("click",e=>e.stopPropagation());
+lb.addEventListener("click",()=>{{lb.hidden=true}});
+let sx=null;lb.addEventListener("touchstart",e=>{{sx=e.touches[0].clientX}},{{passive:true}});lb.addEventListener("touchend",e=>{{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40)go(dx<0?1:-1)}});
+document.addEventListener("keydown",e=>{{if(lb.hidden)return;if(e.key==="Escape")lb.hidden=true;if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)}});
 setRate(st.rate);plan();
 }}</script></body></html>'''
 import os

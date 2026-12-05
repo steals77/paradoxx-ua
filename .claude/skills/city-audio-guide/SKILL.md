@@ -19,7 +19,7 @@ The owner liked this format in Copenhagen (Dec 2026) and asked to reuse it for e
   - Швидко ×0.75 when walking alone, Звичайно ×1, Повільно ×1.25, З компанією ×1.5.
   - "Я тут" re-anchors the plan at the current time.
   - Hard limits (sunset, closing time) show "⚠ Не встигаєш / ✓ Запас".
-- A tap-to-zoom photo for each stop. Photos come from open sources (Wikimedia Commons), saved as artifact files; remote images are blocked by the page CSP. The guide is private, owner-only. If it's ever shared, drop non-free images.
+- A **gallery** for each stop: the main photo plus 2–6 more, each with a Ukrainian caption. Tap opens a swipeable lightbox. Include what to look at (interior, details, view) and **what to eat there** (e.g. smørrebrød with herring, kanelbolle, local stew) so the owner knows what to order. Config: `gallery: [[src, caption, credit_url], ...]`. Photos Photos come from open sources (Wikimedia Commons), saved as artifact files; remote images are blocked by the page CSP. The guide is private, owner-only. If it's ever shared, drop non-free images.
 - Google Maps walking link for each stop. Check leg times with OSM routing (see below). Planned walking was ~25% short in Copenhagen.
 - Mention: sunrise and sunset, opening hours for the actual weekday, tickets (single vs day pass), luggage, return transfer time.
 
@@ -35,6 +35,7 @@ The owner liked this format in Copenhagen (Dec 2026) and asked to reuse it for e
    - Each stop: t, id, title, note, q, leg, limit, limit_note, img, img_credit, short, long, vlog.
    - In TTS text, write numbers as words ("тисяча шістсот вісімдесят першому").
 4. **Photos.**
+   - `scripts/commons_fetch.py queries.json 4` (`{key: search}` → `gal/key/NN.jpg` + names.txt) via Commons Special:Search HTML, then `scripts/contact_sheet.py sheet.jpg key1 key2…`. Look at the sheet and pick; searches often return wrong things.
    - Wikimedia APIs rate-limit (429). Use the REST `page/summary` with `curl -sL` or grep Commons category HTML for `File:` names.
    - Thumbnail URL: `https://upload.wikimedia.org/wikipedia/commons/thumb/{md5[0]}/{md5[:2]}/{File_name}/960px-{File_name}`.
    - Save to `out/img/{id}.jpg`.
@@ -44,3 +45,6 @@ The owner liked this format in Copenhagen (Dec 2026) and asked to reuse it for e
    - Check it at 390 px with Playwright: no page errors; pace and "Я тут" change the times.
 7. **Publish** as a new artifact with publish_files. Owner-only, icon "map", one artifact per city.
 8. **Reply** with the link, the schedule in a short table and the open uncertainties.
+
+## Lessons
+- Never leave old labels ("Варіант Б") in titles: the owner reads the list as one route, in order.
