@@ -21,6 +21,9 @@ The owner liked this format in Copenhagen (Dec 2026) and asked to reuse it for e
   - Hard limits (sunset, closing time) show "⚠ Не встигаєш / ✓ Запас".
 - A **gallery** for each stop: the main photo plus 2–6 more, each with a Ukrainian caption. Tap opens a swipeable lightbox. Include what to look at (interior, details, view) and **what to eat there** (e.g. smørrebrød with herring, kanelbolle, local stew) so the owner knows what to order. Config: `gallery: [[src, caption, credit_url], ...]`. Photos come from open sources (Wikimedia Commons), saved as artifact files; remote images are blocked by the page CSP. The guide is private, owner-only. If it's ever shared, drop non-free images.
 - Google Maps walking link for each stop. Check leg times with OSM routing (see below). Planned walking was ~25% short in Copenhagen.
+- **Waypoints**: where a nicer street, square, bridge or view lies between two stops, add `via: [[name, maps_query, why (+N хв)], ...]` to the arriving stop. It renders as "↪ Сюди йди через" and the Google Maps link gets `waypoints=`. Skip it when the direct way is just as good.
+- **Info tabs** at the top (`info: [{title, items[]}]`, collapsible): walking and bike rules, what bike share actually runs now (verify; e.g. Copenhagen Bycyklen closed 2022, Trondheim Bysykkel is off in winter), practical tips (payment, tipping, tap water, Sunday rules) and fun facts about the country.
+- **Reset**: "↺ Як було спочатку" in the sticky bar after "Я тут" or a pace change. It restores the original timetable.
 - Mention: sunrise and sunset, opening hours for the actual weekday, tickets (single vs day pass), luggage, return transfer time.
 
 ## Pipeline

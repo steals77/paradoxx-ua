@@ -11,8 +11,10 @@ from urllib.parse import quote
 cfg = json.load(open(sys.argv[1])); out = sys.argv[2]
 E = html.escape
 
-def maps(q):
-    return "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=" + quote(q)
+def maps(q, via=()):
+    u = "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=" + quote(q)
+    if via: u += "&waypoints=" + quote("|".join(v[1] for v in via))
+    return u
 
 def mins(t):
     h, m = t.split(":"); return int(h) * 60 + int(m)
@@ -41,13 +43,21 @@ def stop_html(i, s):
         lt = '<details><summary>Читати детальний текст</summary>' + "".join(f"<p>{E(p)}</p>" for p in s["long"].split("\n\n")) + "</details>"
     leg = f'<span class="leg">→ {E(s["leg"])}</span>' if s.get("leg") else ""
     lim = f' data-limit="{mins(s["limit"])}" data-lnote="{E(s.get("limit_note",""))}"' if s.get("limit") else ""
+    via = s.get("via", [])
+    vh = ""
+    if via:
+        vh = '<div class="via"><b>↪ Сюди йди через:</b><ul>' + "".join(
+            f'<li><b>{E(v[0])}</b> — {E(v[2])}</li>' for v in via) + '</ul></div>'
     return (f'<li class="stop" data-i="{i}" data-base="{mins(s["t"])}"{lim}><div class="tm"><time>{s["t"]}</time>'
             f'<button class="here" data-i="{i}">Я тут</button></div><div class="body">'
-            f'<h3>{E(s["title"])}</h3><p class="note">{E(s.get("note",""))}</p><p class="lim" hidden></p>{fig}{players}{vt}{lt}'
-            f'<p class="links"><a href="{maps(s["q"])}">Маршрут у Google Maps</a>{leg}</p></div></li>')
+            f'<h3>{E(s["title"])}</h3><p class="note">{E(s.get("note",""))}</p><p class="lim" hidden></p>{vh}{fig}{players}{vt}{lt}'
+            f'<p class="links"><a href="{maps(s["q"], via)}">{"Маршрут у Google Maps (через проміжні точки)" if via else "Маршрут у Google Maps"}</a>{leg}</p></div></li>')
 
 facts = "".join(f'<div><b>{E(v)}</b><span>{E(l)}</span></div>' for v, l in cfg.get("facts", []))
 full = "".join(f'<div class="pl"><span>{E(l)}</span><audio controls preload="none" src="{E(f)}"></audio></div>' for l, f in cfg.get("full_audio", []))
+info = "".join(
+    f'<details class="info"><summary>{E(sec["title"])}</summary><ul>' + "".join(f"<li>{E(t)}</li>" for t in sec["items"]) + "</ul></details>"
+    for sec in cfg.get("info", []))
 tips = "".join(f"<li>{E(t)}</li>" for t in cfg.get("tips", []))
 stops = "".join(stop_html(i, s) for i, s in enumerate(cfg["stops"]))
 speeds = "".join(f'<button data-r="{r}" aria-pressed="false">{r}×</button>' for r in ["1", "1.25", "1.35", "1.5", "1.75", "2"])
@@ -100,6 +110,9 @@ details{{margin-top:8px}}summary{{cursor:pointer;color:var(--teal);font-weight:6
 .ph img{{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}}.zoom.main{{position:relative}}.cnt{{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:3px 8px;border-radius:10px}}.th{{display:flex;gap:6px;overflow-x:auto;margin-top:6px}}.th .zoom{{flex:0 0 auto;width:84px;border-radius:8px}}.th img{{width:84px;height:60px;object-fit:cover;display:block}}.ph figcaption{{font-size:13px;color:var(--mut);margin-top:4px}}.ph figcaption a{{color:var(--mut)}}
 #lb{{position:fixed;inset:0;background:rgba(5,12,16,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9;padding:56px 8px 8px}}#lb img{{max-width:100%;max-height:calc(100% - 90px);object-fit:contain;border-radius:6px}}#lb .cap{{color:#fff;font-size:15px;line-height:1.35;text-align:center;margin-top:10px;max-width:640px}}#lb .cap a{{color:#9cc;font-size:12px}}#lb .n{{position:absolute;top:22px;left:16px;color:#fff;font-size:14px}}
 #lb .pv,#lb .nx{{top:45%!important;background:rgba(255,255,255,.85)!important}}#lb .pv{{left:6px;right:auto!important}}#lb .nx{{right:6px}}#lb button{{position:absolute;top:10px;right:10px;width:48px;height:48px;border-radius:24px;border:0;background:#fff;color:#111;font:700 22px Inter,sans-serif;cursor:pointer}}
+.via{{background:#eef6f4;border-left:4px solid var(--acc,#1d6b5f);border-radius:8px;padding:8px 10px;margin:0 0 10px;font-size:15px}}.via ul{{margin:4px 0 0;padding-left:18px}}.via li{{margin:2px 0}}
+.infos{{margin:14px 0}}details.info{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}}details.info summary{{font-weight:700;cursor:pointer;font-size:17px}}details.info ul{{padding-left:18px;margin:8px 0 0}}details.info li{{margin:6px 0;line-height:1.45}}
+#fin{{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}}#rst2{{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:3px 10px;font:600 13px Inter,sans-serif;color:var(--ink);cursor:pointer}}
 h2.sec{{font:800 26px/1.1 Archivo,sans-serif;margin:32px 0 8px}}ul.tips li{{margin:4px 0}}
 button:focus-visible,a:focus-visible,summary:focus-visible{{outline:3px solid var(--red);outline-offset:2px}}
 [hidden]{{display:none!important}}
@@ -108,12 +121,13 @@ button:focus-visible,a:focus-visible,summary:focus-visible{{outline:3px solid va
 <header class="hero"><h1>{E(cfg["title"])}</h1><p>{E(cfg.get("subtitle",""))}</p></header>
 <div class="ctl">
 <div class="row" role="group" aria-label="Швидкість голосу"><b>Голос</b>{speeds}</div>
-<div class="row" role="group" aria-label="Мій темп"><b>Мій темп</b>{paces}<button id="reset">Скинути</button></div>
+<div class="row" role="group" aria-label="Мій темп"><b>Мій темп</b>{paces}<button id="reset">↺ Як було спочатку</button></div>
 </div>
 <div class="finbar"><p id="fin"></p></div>
 <main class="wrap">
 <div class="facts">{facts}</div>
 {f'<p class="warn">{E(cfg["warn"])}</p>' if cfg.get("warn") else ""}
+<section class="infos">{info}</section>
 <section class="full"><h2>Увесь маршрут одним файлом</h2>{full}<p class="desc">{E(cfg.get("full_desc",""))}</p></section>
 <p class="desc">{E(cfg.get("route_desc",""))} Натисни «Я тут» на точці, де ти зараз, — решта розкладу перерахується від поточного часу з урахуванням твого темпу.</p>
 <ol id="list">{stops}</ol>
@@ -139,7 +153,8 @@ function plan(){{
       lim.className="lim "+(d<0?"bad":"good");
       lim.textContent=d<0?"⚠ Не встигаєш на "+Math.round(-d)+" хв: "+li.dataset.lnote:"✓ Запас "+Math.round(d)+" хв: "+li.dataset.lnote}}else lim.hidden=true;
   }});
-  document.getElementById("fin").innerHTML="Темп ×"+st.pace+" · "+END+": <b>"+fmt(last)+"</b>"+(st.anchor?" · відлік від «Я тут» о "+fmt(st.anchor.m):"");
+  document.getElementById("fin").innerHTML="<span>Темп ×"+st.pace+" · "+END+": <b>"+fmt(last)+"</b>"+(st.anchor?" · відлік від «Я тут» о "+fmt(st.anchor.m):"")+"</span>"+((st.anchor||st.pace!=1)?'<button id="rst2">↺ Як було спочатку</button>':"");
+  const r2=document.getElementById("rst2");if(r2)r2.onclick=()=>{{delete st.anchor;st.pace=1;save();plan()}};
   for(const b of document.querySelectorAll("[data-p]"))b.setAttribute("aria-pressed",+b.dataset.p===st.pace);
 }}
 for(const b of document.querySelectorAll(".here"))b.addEventListener("click",()=>{{const d=new Date();st.anchor={{i:+b.dataset.i,m:d.getHours()*60+d.getMinutes()}};save();plan()}});
