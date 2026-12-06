@@ -24,6 +24,11 @@ The owner liked this format in Copenhagen (Dec 2026) and asked to reuse it for e
 - **Waypoints**: where a nicer street, square, bridge or view lies between two stops, add `via: [[name, maps_query, why (+N хв)], ...]` to the arriving stop. It renders as "↪ Сюди йди через" and the Google Maps link gets `waypoints=`. Skip it when the direct way is just as good.
 - **Info tabs** at the top (`info: [{title, items[]}]`, collapsible): walking and bike rules, what bike share actually runs now (verify; e.g. Copenhagen Bycyklen closed 2022, Trondheim Bysykkel is off in winter), practical tips (payment, tipping, tap water, Sunday rules) and fun facts about the country.
 - **Reset**: "↺ Як було спочатку" in the sticky bar after "Я тут" or a pace change. It restores the original timetable.
+- **Weather variants as tabs — always.** Build at least two routes: «☀️ Сухо» (outdoor, viewpoints) and «🌧 Дощ» (most time under a roof: museums, cafés, churches, covered markets; short outdoor legs; drop steep or slippery climbs and viewpoints). In Trondheim it rained and only the dry route existed.
+  - Each variant is its own page in the same artifact: `out_name: "rain.html"` and the same `tabs: [["☀️ Сухо","index.html"],["🌧 Дощ","rain.html"]]` in both configs. Give each a different `title` (the page state is stored per title).
+  - Reuse shared stops (same `id` → same audio files); only new stops need TTS. Warn that reused audio may mention the dry-route next stop.
+  - Check the indoor places' hours for that weekday too; put a fallback indoor stop in tips.
+- **Start where the owner actually is.** Ask or infer the real start/end (e.g. airport hotel, not the railway station) and the hard return time; include the transfer both ways and an app for live times (Entur, DOT, etc.).
 - Mention: sunrise and sunset, opening hours for the actual weekday, tickets (single vs day pass), luggage, return transfer time.
 
 ## Pipeline
@@ -43,7 +48,7 @@ The owner liked this format in Copenhagen (Dec 2026) and asked to reuse it for e
    - Geocode with Nominatim (1 req/s).
    - Get walking legs in ONE request with all waypoints: `https://routing.openstreetmap.de/routed-foot/route/v1/driving/{lon,lat;lon,lat;...}?overview=false`.
 3. **Write the config** (see `examples/*.json`).
-   - Keys: title, subtitle, facts, warn, full_audio, full_desc, route_desc, end_label, tips, stops[].
+   - Keys: title, out_name, tabs, subtitle, facts, warn, full_audio, full_desc, route_desc, end_label, tips, stops[].
    - Each stop: t, id, title, note, q, leg, limit, limit_note, img, img_credit, short, long, vlog.
    - In TTS text, write numbers as words ("тисяча шістсот вісімдесят першому").
 4. **Photos.**

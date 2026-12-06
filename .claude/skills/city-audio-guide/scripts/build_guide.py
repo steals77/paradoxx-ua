@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generic city audio-guide page builder.
 Usage: build_guide.py config.json out_dir
-Config: title, subtitle, facts [[value,label]], warn (text), full_audio [[label,file]], route_desc,
+Config: title, out_name (default index.html), tabs [[label,href]] (weather/variant tabs linking sibling pages), subtitle, facts [[value,label]], warn (text), full_audio [[label,file]], route_desc,
 tips [text], end_label, stops [{t,id,title,note,q,leg,limit,limit_note,img,img_credit,short,long,vlog}].
 Audio expected at audio/{id}-{short|long|vlog}.mp3 next to index.html.
 """
@@ -54,6 +54,10 @@ def stop_html(i, s):
             f'<p class="links"><a href="{maps(s["q"], via)}">{"Маршрут у Google Maps (через проміжні точки)" if via else "Маршрут у Google Maps"}</a>{leg}</p></div></li>')
 
 facts = "".join(f'<div><b>{E(v)}</b><span>{E(l)}</span></div>' for v, l in cfg.get("facts", []))
+tabs = ""
+if cfg.get("tabs"):
+    cur = cfg.get("out_name", "index.html")
+    tabs = '<nav class="tabs">' + "".join((f'<b aria-current="page">{E(l)}</b>' if h == cur else f'<a href="{E(h)}">{E(l)}</a>') for l, h in cfg["tabs"]) + "</nav>"
 full = "".join(f'<div class="pl"><span>{E(l)}</span><audio controls preload="none" src="{E(f)}"></audio></div>' for l, f in cfg.get("full_audio", []))
 info = "".join(
     f'<details class="info"><summary>{E(sec["title"])}</summary><ul>' + "".join(f"<li>{E(t)}</li>" for t in sec["items"]) + "</ul></details>"
@@ -90,6 +94,7 @@ body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system
 .wrap{{max-width:760px;margin:0 auto;padding:0 max(4vw,16px) 48px}}
 .facts{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:20px 0}}
 .facts div{{background:var(--card);border-radius:12px;padding:12px 14px}}.facts b{{display:block;font:800 22px/1.1 Archivo,sans-serif;white-space:nowrap}}.facts span{{color:var(--mut);font-size:14px}}
+.tabs{{display:flex;gap:8px;padding:10px 16px 0;max-width:760px;margin:0 auto}}.tabs a,.tabs b{{flex:1;text-align:center;padding:10px;border-radius:12px;font-weight:700;text-decoration:none}}.tabs a{{background:var(--card);color:var(--ink)}}.tabs b{{background:var(--teal);color:#fff}}
 .warn{{border-left:4px solid var(--red);padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;margin:16px 0}}
 .full{{background:var(--card);border-radius:14px;padding:14px 16px;margin:16px 0}}.full h2{{font:800 20px Archivo,sans-serif;margin:0 0 8px}}
 .desc{{color:var(--mut);margin:4px 0 12px}}
@@ -119,6 +124,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{{outline:3px solid va
 @media(max-width:420px){{.pl{{grid-template-columns:minmax(0,1fr)}}.row b{{width:100%}}}}
 </style></head><body>
 <header class="hero"><h1>{E(cfg["title"])}</h1><p>{E(cfg.get("subtitle",""))}</p></header>
+{tabs}
 <div class="ctl">
 <div class="row" role="group" aria-label="Швидкість голосу"><b>Голос</b>{speeds}</div>
 <div class="row" role="group" aria-label="Мій темп"><b>Мій темп</b>{paces}<button id="reset">↺ Як було спочатку</button></div>
@@ -128,7 +134,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{{outline:3px solid va
 <div class="facts">{facts}</div>
 {f'<p class="warn">{E(cfg["warn"])}</p>' if cfg.get("warn") else ""}
 <section class="infos">{info}</section>
-<section class="full"><h2>Увесь маршрут одним файлом</h2>{full}<p class="desc">{E(cfg.get("full_desc",""))}</p></section>
+{f'<section class="full"><h2>Увесь маршрут одним файлом</h2>{full}<p class="desc">{E(cfg.get("full_desc",""))}</p></section>' if full else ""}
 <p class="desc">{E(cfg.get("route_desc",""))} Натисни «Я тут» на точці, де ти зараз, — решта розкладу перерахується від поточного часу з урахуванням твого темпу.</p>
 <ol id="list">{stops}</ol>
 <h2 class="sec">Що варто знати</h2><ul class="tips">{tips}</ul>
@@ -178,5 +184,5 @@ setRate(st.rate);plan();
 }}</script></body></html>'''
 import os
 os.makedirs(out, exist_ok=True)
-open(os.path.join(out, "index.html"), "w").write(page)
+open(os.path.join(out, cfg.get("out_name", "index.html")), "w").write(page)
 print("ok", len(page))
