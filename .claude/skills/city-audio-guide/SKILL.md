@@ -14,7 +14,7 @@ The owner liked this format in Copenhagen (Dec 2026) and asked to reuse it for e
   - **short** (~30–40 s): what it is, one striking fact, where to go next;
   - **long** (2–4 min): history, interesting details, practical tips, directions;
   - **vlog**: in the first person, in the owner's manner. For example: "Друзі, привіт!", "Подивіться за мою спину…", "Зверніть увагу…". Lively, short sentences, room for pauses. It's for filming a video blog.
-- **Voice speed** buttons 1 / 1.25 / 1.35 / 1.5 / 2. The default is 1.25: the owner wants it faster.
+- **Voice speed** buttons 1 / 1.25 / 1.5 / 1.75 / 2 (no 1.35: the owner asked to remove it). The default is 1.25: the owner wants it faster.
 - **Pace control** for the timing:
   - Швидко ×0.75 when walking alone, Звичайно ×1, Повільно ×1.25, З компанією ×1.5.
   - "Я тут" re-anchors the plan at the current time.
@@ -26,6 +26,7 @@ The owner liked this format in Copenhagen (Dec 2026) and asked to reuse it for e
 - **Reset**: "↺ Як було спочатку" in the sticky bar after "Я тут" or a pace change. It restores the original timetable.
 - **Navigation for long lists** (built into `build_guide.py`): stops are collapsible cards (time + title + leg when closed). Only the current stop is open on load — the "Я тут" stop, or the one that matches the clock — and the page scrolls to it. The sticky bar has "📍 Я тут / Зараз за планом: …" (jump) and "☰ Розгорнути всі". Every open stop ends with "Далі: <next> ↓". Done stops get ✓.
 - **Пропустити** on each stop: it drops the stop and its stay, and later times move earlier. "↩ Повернути" undoes it. Reset clears skips too. Stay = next arrival − this arrival − walk minutes (the last "N хв" in `leg`, or an explicit `walk`). Set `walk` on transfer stops (airport → centre) so their stay is 0.
+- **Total walking distance** is always shown: run `scripts/route_dist.py config.json coords.json` (OSM foot table → `dmat` in the config). The sticky bar then shows "пішки ≈ X км (лишилось ≈ Y)" and each stop shows "≈ N м" to the next one. Both update when a stop is skipped. Keep `route_desc` km in sync with it.
 - **Be explicit about meaning**: the big time is the ARRIVAL ("прихід"), with "вихід ≈" under it. The Maps link is "Як дійти сюди" (from the current location TO this stop), and the leg line reads "До наступної: …". A legend above the list explains this.
 - **Weather variants as tabs — always.** Build at least two routes: «☀️ Сухо» (outdoor, viewpoints) and «🌧 Дощ» (most time under a roof: museums, cafés, churches, covered markets; short outdoor legs; drop steep or slippery climbs and viewpoints). In Trondheim it rained and only the dry route existed.
   - Each variant is its own page in the same artifact: `out_name: "rain.html"` and the same `tabs: [["☀️ Сухо","index.html"],["🌧 Дощ","rain.html"]]` in both configs. Give each a different `title` (the page state is stored per title).
